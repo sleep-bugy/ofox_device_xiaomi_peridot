@@ -42,12 +42,21 @@ on fs
     mkdir /mnt/vendor/persist 0775 shell system
     mkdir /tmp/persist 0775 shell system
     mount none /tmp/persist /mnt/vendor/persist bind rec
+    install_keyring
+
+service overrideprops /system/bin/overrideprops.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
 
 on init
     start vendor.boot-qti
 
 on boot
     setprop sys.usb.config adb
+    start overrideprops
     # Dual LED flashlight workaround
     start peridot-flashlight
 
@@ -67,6 +76,7 @@ on property:twrp.modules.loaded=true
     wait /sys/class/power_supply/battery 10
     write /sys/class/qcom-battery/cc_toggle 1
     start vendor.health-recovery
+    start vendor.batterysecret
     start vibratorfeature-hal-service
 
 on property:vendor.sys.listeners.registered=true
