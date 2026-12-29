@@ -65,7 +65,7 @@ jobs:
           rm -rf ~/ofox/device/xiaomi/peridot
           cp -a "${GITHUB_WORKSPACE}/device_tree" ~/ofox/device/xiaomi/peridot
 
-      - name: Build OrangeFox (vendor_boot)
+      - name: Build OrangeFox (recoveryimage)
         env:
           FOX_BUILD_TYPE: ${{ inputs.fox_build_type }}
           ALLOW_MISSING_DEPENDENCIES: "true"
@@ -74,7 +74,7 @@ jobs:
           cd ~/ofox
           source build/envsetup.sh
           lunch twrp_peridot-ap2a-eng
-          mka adbd vendorbootimage -j"$(nproc)"
+          mka adbd recoveryimage -j"$(nproc)"
 
       - name: Collect outputs
         run: |
