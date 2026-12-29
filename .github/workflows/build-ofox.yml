@@ -13,6 +13,9 @@ on:
           - Beta
           - Alpha
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build OrangeFox (fox_14.1 / peridot 6.12)
@@ -88,3 +91,18 @@ jobs:
           path: ${{ github.workspace }}/out_artifacts/*
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_TYPE: ${{ inputs.fox_build_type }}
+        run: |
+          TAG="ofox-peridot-6.12-${BUILD_TYPE,,}-${GITHUB_RUN_NUMBER}"
+          PRERELEASE_FLAG=""
+          if [ "${BUILD_TYPE}" != "Unofficial" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          gh release create "${TAG}" "${GITHUB_WORKSPACE}"/out_artifacts/* \
+            --title "OrangeFox R11.1 peridot (6.12) - ${BUILD_TYPE} #${GITHUB_RUN_NUMBER}" \
+            --notes "Automated OrangeFox Recovery (fox_14.1 / peridot 6.12) ${BUILD_TYPE} build from commit ${GITHUB_SHA}." \
+            ${PRERELEASE_FLAG}
