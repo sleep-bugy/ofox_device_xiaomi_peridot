@@ -48,6 +48,11 @@ jobs:
           cd ~/ofox_sync
           ./orangefox_sync.sh --branch 14.1 --path ~/ofox
 
+      - name: Use High-Speed Flash bootable/recovery
+        run: |
+          rm -rf ~/ofox/bootable/recovery
+          git clone --depth=1 -b 17 https://github.com/khargosxh18/android_bootable_recovery_fox.git ~/ofox/bootable/recovery
+
       - name: Place device tree
         run: |
           mkdir -p ~/ofox/device/xiaomi
