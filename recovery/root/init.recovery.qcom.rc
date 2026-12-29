@@ -29,10 +29,6 @@ on early-init
     wait /sys/fs/selinux/enforce
     write /sys/fs/selinux/enforce 0
 
-on early-fs
-    write /proc/sys/walt/sched_lib_name "recovery,magiskboot,Updater,updater,update_engine_sideload"
-    write /proc/sys/walt/sched_lib_mask_force 255
-
 on fs
     export LD_LIBRARY_PATH /system/lib64:/vendor/lib64:/vendor/lib64/hw
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
@@ -62,18 +58,16 @@ service peridot-flashlight /system/bin/peridot_flashlight.sh
     seclabel u:r:recovery:s0
 
 on property:twrp.modules.loaded=true
-    # Mount firmware
+    start vendor.qseecomd
+    # Mount firmware and load ADSP for PMIC/USB-PD charging
     mkdir /firmware
     mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
-    # Load ADSP firmware for PMIC
-    wait /sys/kernel/boot_adsp/boot
+    wait /sys/kernel/boot_adsp/boot 10
     write /sys/kernel/boot_adsp/boot 1
-    wait /sys/class/power_supply/battery
+    wait /sys/class/power_supply/battery 10
     write /sys/class/qcom-battery/cc_toggle 1
-    start vendor.qseecomd
     start vendor.health-recovery
     start vibratorfeature-hal-service
-    umount /firmware
 
 on property:vendor.sys.listeners.registered=true
     start vendor.ssgtzd
