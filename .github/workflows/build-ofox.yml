@@ -69,11 +69,8 @@ jobs:
           LC_ALL: "C"
         run: |
           cd ~/ofox
-          set +e
           source build/envsetup.sh
-          source device/xiaomi/peridot/vendorsetup.sh
-          lunch twrp_peridot-eng
-          set -e
+          lunch twrp_peridot-ap2a-eng
           mka adbd vendorbootimage -j"$(nproc)"
 
       - name: Collect outputs
